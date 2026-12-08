@@ -1,0 +1,33 @@
+{
+  "name": "@patchbay/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hardened native desktop app wrapper for Patchbay (macOS, Windows, Linux)",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "dev.patchbay.desktop",
+    "productName": "Patchbay",
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": ["dmg", "zip"]
+    },
+    "win": {
+      "target": ["nsis"]
+    },
+    "linux": {
+      "target": ["AppImage"]
+    }
+  }
+}

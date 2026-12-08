@@ -1,0 +1,39 @@
+name: Submit an Open-Source Module
+description: Propose a verified open-source AI repo (MCP/CLI/Docker) for the Patchbay Arsenal
+title: "[Module]: "
+labels: ["module-submission"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub Repository URL
+      placeholder: https://github.com/org/repo
+    validations:
+      required: true
+  - type: dropdown
+    id: slot
+    attributes:
+      label: Architecture Slot
+      options:
+        - Memory
+        - Browser / Computer Use
+        - Sandbox / Execution
+        - RAG / Docs Parsing
+        - Docs / DevOps
+        - Observability / Evals
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Official MCP / Runtime Command
+      placeholder: npx -y @org/mcp-server
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: What it does & honest trade-offs
+      placeholder: Explain what problem it solves and when to pick it over alternatives.
+    validations:
+      required: true

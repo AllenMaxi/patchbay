@@ -1,0 +1,22 @@
+{
+  "name": "patchbay-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source Desktop Control Room & verified CLI for wiring open-source AI modules, guardrails, routines, and skills into Hermes, Claude Code, Cursor, OpenCode, Codex, and Gemini CLI.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@patchbay/web",
+    "desktop": "npm run start --workspace=@patchbay/desktop",
+    "desktop:dist": "npm run dist --workspace=@patchbay/desktop",
+    "build": "npm run build --workspace=@patchbay/registry && npm run build --workspace=@patchbay/cli && npm run build --workspace=@patchbay/web",
+    "test": "npm run test --workspace=@patchbay/registry && npm run test --workspace=@patchbay/cli",
+    "security:check": "node scripts/security-check.mjs",
+    "cli": "npm run start --workspace=@patchbay/cli --"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

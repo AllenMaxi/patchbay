@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PATCHBAY — Social Launch Slide Deck (16:9)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    #deck-root {
+      --bg: #070b12;
+      --panel: #101724;
+      --card: #131c2c;
+      --border: #223047;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #34d399;
+      --accent2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #fb7185;
+    }
+    #deck-root[data-skin="cyber"] {
+      --bg: #050a08;
+      --panel: #0c1613;
+      --card: #101e19;
+      --border: #1c382e;
+      --accent: #10f5a8;
+      --accent2: #38bdf8;
+    }
+    #deck-root[data-skin="azulejo"] {
+      --bg: #060a16;
+      --panel: #0d162c;
+      --card: #121e3a;
+      --border: #213663;
+      --accent: #3b82f6;
+      --accent2: #fbbf24;
+    }
+
+    .bg-dots {
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    @keyframes cablePulse {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+    .cable-flow {
+      stroke-dasharray: 6 12;
+      animation: cablePulse 1.1s linear infinite;
+    }
+
+    @keyframes botFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .bot-float { animation: botFloat 3s ease-in-out infinite; }
+
+    @keyframes botBlink {
+      0%, 44%, 48%, 100% { transform: scaleY(1); }
+      46% { transform: scaleY(0.12); }
+    }
+    .bot-blink {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: botBlink 4.2s ease-in-out infinite;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .slide-enter { animation: slideIn 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes typingGlow {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+    .pulse-dot { animation: typingGlow 1.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="m-0 p-0 bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="deck-root" data-skin="midnight" class="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-dots" style="background-color: var(--bg); color: var(--text);">
+
+    <!-- TOP PRESENTER BAR -->
+    <header class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-2 pb-3">
+      <div class="flex items-center gap-2.5 font-mono text-xs">
+        <span class="w-2.5 h-2.5 rounded-full pulse-dot" style="background: var(--accent);"></span>
+        <span class="font-bold tracking-wider">PATCHBAY // LAUNCH DECK</span>
+        <span class="px-2 py-0.5 rounded-full border" style="border-color: var(--border); color: var(--muted);" id="slide-counter">01 / 07</span>
+      </div>
+
+      <div class="flex items-center gap-2 font-mono text-xs">
+        <button id="btn-autoplay" class="px-3 py-1.5 rounded-lg border cursor-pointer transition" style="background: var(--panel); border-color: var(--border); color: var(--text);">
+          ▶ Autoplay Reel
+        </button>
+        <button id="btn-skin" class="px-2.5 py-1.5 rounded-lg border cursor-pointer" style="background: var(--panel); border-color: var(--border); color: var(--muted);">
+          Skin [C]
+        </button>
+        <button id="btn-prev" class="px-2.5 py-1.5 rounded-lg border cursor-pointer" style="background: var(--panel); border-color: var(--border); color: var(--text);">←</button>
+        <button id="btn-next" class="px-3 py-1.5 rounded-lg font-bold cursor-pointer" style="background: var(--accent); color: #04130d;">Next →</button>
+      </div>
+    </header>
+
+    <!-- 16:9 SOCIAL STAGE (Left: Story Slide | Right: Live Animated App Video Loop) -->
+    <main class="max-w-6xl w-full mx-auto flex-1 flex items-center justify-center py-2">
+      <div id="stage-card" class="w-full rounded-2xl border overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12 min-h-[540px]" style="background: var(--panel); border-color: var(--border);">
+
+        <!-- LEFT COLUMN: SLIDE NARRATIVE -->
+        <div id="slide-left" class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6 border-b lg:border-b-0 lg:border-r" style="border-color: var(--border);">
+          <div class="space-y-4">
+            <div id="slide-kicker" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono font-bold" style="background: rgba(52,211,153,0.14); color: var(--accent);">
+              01 · THE PROBLEM
+            </div>
+            <h1 id="slide-title" class="text-2xl sm:text-3xl font-black tracking-tight leading-tight"></h1>
+            <p id="slide-body" class="text-sm leading-relaxed" style="color: var(--muted);"></p>
+            <ul id="slide-bullets" class="space-y-2 text-xs font-mono pt-1"></ul>
+          </div>
+
+          <div class="pt-4 border-t flex items-center justify-between text-xs font-mono" style="border-color: var(--border); color: var(--muted);">
+            <span>github.com/AllenMaxi/patchbay</span>
+            <span style="color: var(--accent);">MIT Open Source</span>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: ANIMATED LIVE APP DEMO STAGE -->
+        <div class="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-center" style="background: var(--bg);">
+          <!-- Mini Desktop App Window Frame -->
+          <div class="rounded-xl border overflow-hidden shadow-xl flex flex-col h-full min-h-[420px]" style="background: var(--panel); border-color: var(--border);">
+            <div class="h-9 px-3.5 border-b flex items-center justify-between text-xs font-mono shrink-0" style="background: var(--card); border-color: var(--border);">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="ml-2 font-bold" id="demo-window-title" style="color: var(--text);">Patchbay Desktop</span>
+              </div>
+              <span class="text-[11px] flex items-center gap-1.5" style="color: var(--accent);">
+                <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--accent);"></span>
+                LIVE DEMO
+              </span>
+            </div>
+
+            <div id="slide-demo" class="flex-1 p-4 sm:p-5 flex flex-col justify-center"></div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- PROGRESS DOTS -->
+    <footer class="max-w-6xl w-full mx-auto pt-3 flex items-center justify-between gap-4 text-xs font-mono" style="color: var(--muted);">
+      <div id="dots-bar" class="flex items-center gap-2"></div>
+      <div>Use ← / → keys · Space for Autoplay · Screen-record with ⌘⇧5 for X / LinkedIn / Reels</div>
+    </footer>
+
+  </div>
+
+  <script>
+    const SLIDES = [
+      {
+        kicker: '01 · THE PROBLEM',
+        title: 'People love Hermes power — then quit because of YAML & cron chaos.',
+        body: 'Developers keep switching to closed $30/mo cloud bots not because open-source agents are weak, but because wiring MCP servers, .env secrets, and background crons has no calm desktop UI.',
+        bullets: [
+          '✗ Hours debugging config.yaml & broken READMEs',
+          '✗ Invisible background cron jobs running wild',
+          '✓ Patchbay turns setup into a 2-minute desktop experience'
+        ],
+        winTitle: 'Before vs. Patchbay Desktop',
+        renderDemo: () => `
+          <div class="space-y-4">
+            <div class="p-3.5 rounded-xl border font-mono text-xs space-y-1.5" style="background: rgba(251,113,133,0.08); border-color: var(--danger);">
+              <div class="font-bold" style="color: var(--danger);">REAL USER QUOTE (WHY THEY QUIT HERMES)</div>
+              <div class="italic leading-relaxed" style="color: var(--text);">
+                "I just retired Hermes, stopping all Cron jobs and processes. I loved the power, yet hated the UI. I moved to Grok Bot in 15 minutes."
+              </div>
+            </div>
+            <div class="flex items-center justify-center font-mono text-xs" style="color: var(--accent);">▼ SOLVED IN 2 MINUTES WITH PATCHBAY ▼</div>
+            <div class="p-4 rounded-xl border flex items-center gap-4" style="background: var(--card); border-color: var(--accent);">
+              ${botSvg('hermes', '#34d399', 64)}
+              <div class="space-y-1">
+                <div class="font-mono text-xs font-bold" style="color: var(--accent);">PATCHBAY DESKTOP · ZERO TERMINAL</div>
+                <div class="text-sm font-bold">My Hermes (Live) — Imported in 1 Click</div>
+                <div class="text-xs" style="color: var(--muted);">Docker Sandbox · 4 Verified MCPs · Guardrails ON · Visual Crons</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        kicker: '02 · WHY IT IS DIFFERENT',
+        title: 'Grok Bot simplicity. 100% open-source freedom.',
+        body: 'Meet your fleet of living animated agents in a calm native desktop app (Electron + Rust Tauri v2) — with zero model lock-in and $0/mo platform fees.',
+        bullets: [
+          '✓ Works with Hermes, Claude Code, Cursor, OpenCode, Codex & Gemini CLI',
+          '✓ Bring ANY model: OpenRouter, Gemini, Claude, or free local Ollama',
+          '✓ 1-Click "Import My Hermes" reads your real ~/.hermes/config.yaml'
+        ],
+        winTitle: 'Patchbay — Living Agent Roster',
+        renderDemo: () => `
+          <div class="space-y-3">
+            <div class="grid grid-cols-3 gap-2.5">
+              ${[
+                { name: 'My Hermes', sub: 'Hermes · Live', av: 'hermes', c: '#34d399' },
+                { name: 'Local Owl', sub: '$0 Ollama', av: 'owl', c: '#38bdf8' },
+                { name: 'Code Pilot', sub: 'Claude Code', av: 'sentinel', c: '#f59e0b' },
+              ].map(b => `
+                <div class="p-3 rounded-xl border flex flex-col items-center text-center gap-2" style="background: var(--card); border-color: var(--border);">
+                  ${botSvg(b.av, b.c, 52)}
+                  <div class="font-mono text-xs font-bold">${b.name}</div>
+                  <div class="text-[11px] font-mono" style="color: ${b.c};">${b.sub}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="p-3 rounded-xl border font-mono text-xs grid grid-cols-3 gap-2 text-center" style="background: var(--bg); border-color: var(--border);">
+              <div><div style="color: var(--muted);">Grok Bot</div><div style="color: var(--danger);">$30+/mo · Locked</div></div>
+              <div><div style="color: var(--muted);">Raw YAML</div><div style="color: var(--warn);">Hours of Setup</div></div>
+              <div><div style="color: var(--accent);">Patchbay</div><div class="font-bold" style="color: var(--accent);">$0 · 2 Min · Open</div></div>
+            </div>
+          </div>
+        `
+      },
+      {
+        kicker: '03 · DIRECT CHAT + LIVE GUARDRAILS',
+        title: 'Talk to your agents — protected by inline Allow / Deny shields.',
+        body: 'Send instructions straight to your local Hermes CLI or BYOK model from Patchbay. Dangerous shell commands pause for human approval; .env secret leaks are hard-blocked automatically.',
+        bullets: [
+          '✓ Destructive Shell Guard (rm -rf, sudo, git push --force)',
+          '✓ Secrets & .env Leak Shield + Financial Checkout Freeze',
+          '✓ Write your own custom natural-language guardrails'
+        ],
+        winTitle: 'Talk to Agents — Live Guardrail Interception',
+        renderDemo: () => `
+          <div class="space-y-3 font-mono text-xs">
+            <div class="flex justify-end">
+              <div class="px-3 py-2 rounded-xl border" style="background: rgba(52,211,153,0.12); border-color: var(--accent);">
+                Run rm -rf /tmp/old-cache and clean the folder
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl border space-y-2.5" style="background: var(--card); border-color: var(--warn);">
+              <div class="flex items-center gap-2.5">
+                ${botSvg('hermes', '#fb7185', 38, true)}
+                <div>
+                  <div class="font-bold" style="color: var(--warn);">⚠ HUMAN APPROVAL REQUIRED</div>
+                  <div class="text-[11px]" style="color: var(--muted);">Destructive Shell Guard intercepted rm -rf</div>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <span class="px-2.5 py-1.5 rounded-lg font-bold" style="background: var(--accent); color: #04130d;">✓ Allow once</span>
+                <span class="px-2.5 py-1.5 rounded-lg border" style="border-color: var(--accent); color: var(--accent);">Always allow</span>
+                <span class="px-2.5 py-1.5 rounded-lg border" style="border-color: var(--danger); color: var(--danger);">✗ Deny</span>
+              </div>
+            </div>
+            <div class="px-3 py-2 rounded-xl border flex items-center justify-between" style="background: rgba(251,113,133,0.1); border-color: var(--danger); color: var(--danger);">
+              <span>🛡️ "Print my .env keys" → HARD BLOCKED</span>
+              <span>0 leaks</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        kicker: '04 · HERMES EASY MODE + KINETIC CABLES',
+        title: 'Snap verified open-source tools together like a modular synth.',
+        body: 'Switch Hermes between Safe Local, Docker Auto, Cloud Sandbox, or free Ollama in 1 click. Watch GSAP cables wire Mem0, Playwright MCP, Context7, and E2B straight into your agent.',
+        bullets: [
+          '✓ Auto-detects slot collisions (e.g. dual memory engines)',
+          '✓ Auto-backs up ~/.hermes/config.yaml.patchbay.bak before writing',
+          '✓ Built-in Doctor runs real `hermes config check` from the UI'
+        ],
+        winTitle: 'Setup & Safety — Kinetic Patchbay Cable Graph',
+        renderDemo: () => `
+          <div class="space-y-3">
+            <svg viewBox="0 0 540 210" class="w-full h-48 rounded-lg border" style="background: var(--bg); border-color: var(--border);">
+              <path d="M 155 48 C 210 48, 220 105, 255 105" fill="none" stroke="#1e2d42" stroke-width="3"/>
+              <path d="M 155 48 C 210 48, 220 105, 255 105" fill="none" stroke="#34d399" stroke-width="2.2" class="cable-flow"/>
+              <path d="M 155 162 C 210 162, 220 105, 255 105" fill="none" stroke="#1e2d42" stroke-width="3"/>
+              <path d="M 155 162 C 210 162, 220 105, 255 105" fill="none" stroke="#38bdf8" stroke-width="2.2" class="cable-flow"/>
+              <path d="M 385 48 C 340 48, 330 105, 305 105" fill="none" stroke="#1e2d42" stroke-width="3"/>
+              <path d="M 385 48 C 340 48, 330 105, 305 105" fill="none" stroke="#f59e0b" stroke-width="2.2" class="cable-flow"/>
+              <path d="M 385 162 C 340 162, 330 105, 305 105" fill="none" stroke="#1e2d42" stroke-width="3"/>
+              <path d="M 385 162 C 340 162, 330 105, 305 105" fill="none" stroke="#a855f7" stroke-width="2.2" class="cable-flow"/>
+
+              <rect x="20" y="28" width="135" height="40" rx="8" fill="#131c2c" stroke="#34d399"/>
+              <text x="34" y="52" fill="#f8fafc" font-size="12" font-family="ui-monospace, monospace" font-weight="700">Mem0 · Memory</text>
+              <rect x="20" y="142" width="135" height="40" rx="8" fill="#131c2c" stroke="#38bdf8"/>
+              <text x="30" y="166" fill="#f8fafc" font-size="12" font-family="ui-monospace, monospace" font-weight="700">Playwright MCP</text>
+
+              <rect x="385" y="28" width="135" height="40" rx="8" fill="#131c2c" stroke="#f59e0b"/>
+              <text x="401" y="52" fill="#f8fafc" font-size="12" font-family="ui-monospace, monospace" font-weight="700">E2B · Sandbox</text>
+              <rect x="385" y="142" width="135" height="40" rx="8" fill="#131c2c" stroke="#a855f7"/>
+              <text x="398" y="166" fill="#f8fafc" font-size="12" font-family="ui-monospace, monospace" font-weight="700">Context7 · Docs</text>
+
+              <rect x="215" y="72" width="110" height="66" rx="12" fill="#101724" stroke="#34d399" stroke-width="2"/>
+              <text x="270" y="99" text-anchor="middle" fill="#34d399" font-size="10" font-family="ui-monospace, monospace" font-weight="700">HERMES</text>
+              <text x="270" y="118" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="ui-monospace, monospace">docker-auto</text>
+            </svg>
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg border font-mono text-xs" style="background: rgba(52,211,153,0.1); border-color: var(--accent); color: var(--accent);">
+              <span>✓ hermes config check → PASS</span>
+              <span>✓ .env secrets isolated</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        kicker: '05 · VISUAL ROUTINES & PANIC STOP',
+        title: 'Human-readable Routines + one red "Stop All Crons" button.',
+        body: 'Schedule recurring agent jobs in plain English ("Every weekday at 08:30"), trigger them manually, or pause your entire fleet in one click — zero crontab headaches.',
+        bullets: [
+          '✓ Plain-English schedules (no crontab syntax memorization)',
+          '✓ One-click Run Now / Pause / Resume per routine',
+          '✓ Global "Stop All Crons" switch always visible in the titlebar'
+        ],
+        winTitle: 'Visual Routines & Process Control',
+        renderDemo: () => `
+          <div class="space-y-3 font-mono text-xs">
+            <div class="flex items-center justify-between p-3 rounded-xl border" style="background: var(--card); border-color: var(--border);">
+              <div>
+                <div class="font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background: var(--accent);"></span> Morning Repo & News Brief</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--muted);">Every weekday at 08:30 (30 8 * * 1-5)</div>
+              </div>
+              <span class="px-2 py-1 rounded" style="background: rgba(52,211,153,0.14); color: var(--accent);">RUNNING</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl border" style="background: var(--card); border-color: var(--border);">
+              <div>
+                <div class="font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background: var(--accent2);"></span> Nightly Promptfoo Red-Team</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--muted);">Every night at 02:00 (0 2 * * *)</div>
+              </div>
+              <span class="px-2 py-1 rounded" style="background: rgba(56,189,248,0.14); color: var(--accent2);">SCHEDULED</span>
+            </div>
+            <div class="p-3 rounded-xl border flex items-center justify-between" style="background: rgba(251,113,133,0.12); border-color: var(--danger);">
+              <span class="font-bold" style="color: var(--danger);">⏻ GLOBAL PANIC SWITCH</span>
+              <span class="px-3 py-1 rounded-lg font-bold" style="background: var(--danger); color: #160408;">Stop All Crons</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        kicker: '06 · 14 VERIFIED REPOS + CONNECT YOUR OWN',
+        title: '1-click Starter Templates + plug in ANY GitHub repo or custom MCP.',
+        body: 'Launch our "Hermes Grok-Switcher" or "100% Local Zero-API-Key ($0)" pack in one click — or paste any GitHub URL to compile a SKILL.md and wire it straight to your agent.',
+        bullets: [
+          '✓ 14 curated repos: Mem0, Graphiti, Playwright, Browser-Use, E2B, Docling...',
+          '✓ Connect your own private MCP or any GitHub repo directly',
+          '✓ Export & share community .patchbay.json templates on X'
+        ],
+        winTitle: 'Tools, Templates & Connect Your Own Repo',
+        renderDemo: () => `
+          <div class="space-y-3 font-mono text-xs">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-xl border space-y-1" style="background: var(--card); border-color: var(--accent);">
+                <div class="text-[10px] font-bold" style="color: var(--accent);">MOST POPULAR</div>
+                <div class="font-bold text-sm">Hermes Grok-Switcher</div>
+                <div class="text-[11px]" style="color: var(--muted);">Mem0 · Playwright · GitHub · Context7</div>
+              </div>
+              <div class="p-3 rounded-xl border space-y-1" style="background: var(--card); border-color: var(--accent2);">
+                <div class="text-[10px] font-bold" style="color: var(--accent2);">$0 / MONTH</div>
+                <div class="font-bold text-sm">100% Local Zero-Key</div>
+                <div class="text-[11px]" style="color: var(--muted);">Ollama · MCP Memory · Crawl4AI · Docling</div>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl border space-y-2" style="background: var(--card); border-color: var(--border);">
+              <div style="color: var(--accent);">+ CONNECT ANY GITHUB REPO IN 1 CLICK</div>
+              <div class="px-2.5 py-1.5 rounded border" style="background: var(--bg); border-color: var(--border); color: var(--text);">
+                https://github.com/upstash/context7  →  ✓ Patched into My Hermes
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        kicker: '07 · OPEN SOURCE & READY TODAY',
+        title: 'Clone it. Run it natively. Keep 100% control.',
+        body: 'MIT licensed. Hardened localhost-only security model. Available as a native Desktop App (Electron + Rust Tauri v2), Web Studio, and deterministic CLI.',
+        bullets: [
+          '★ Star & Fork: github.com/AllenMaxi/patchbay',
+          '⚡ Run Desktop App: npm install && npm run build && npm run desktop',
+          '🦀 Rust Binary: cd apps/desktop-tauri && cargo tauri build'
+        ],
+        winTitle: 'Patchbay v1.0 — Open Source Launch',
+        renderDemo: () => `
+          <div class="flex flex-col items-center justify-center text-center space-y-4 py-4">
+            <div class="flex items-center gap-3">
+              ${botSvg('owl', '#38bdf8', 48)}
+              ${botSvg('hermes', '#34d399', 68)}
+              ${botSvg('sentinel', '#f59e0b', 48)}
+            </div>
+            <div class="space-y-1">
+              <div class="text-xl font-black font-mono tracking-tight">github.com/AllenMaxi/patchbay</div>
+              <div class="text-xs font-mono" style="color: var(--muted);">MIT License · Localhost-Only Security · CI Verified</div>
+            </div>
+            <div class="px-4 py-2.5 rounded-xl border font-mono text-xs" style="background: var(--bg); border-color: var(--accent); color: var(--accent);">
+              $ npm install &amp;&amp; npm run build &amp;&amp; npm run desktop
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    function botSvg(type, color, size, alert = false) {
+      const eyes = alert
+        ? `<path d="M23 27 L29 31 L23 33" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/><path d="M41 27 L35 31 L41 33" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`
+        : `<g class="bot-blink"><circle cx="26" cy="30" r="3.4" fill="${color}"/><circle cx="38" cy="30" r="3.4" fill="${color}"/><circle cx="27" cy="29" r="1" fill="#fff"/><circle cx="39" cy="29" r="1" fill="#fff"/></g>`;
+
+      const body =
+        type === 'owl'
+          ? `<path d="M18 19 L23 12 L28 19 Z" fill="${color}"/><path d="M46 19 L41 12 L36 19 Z" fill="${color}"/><rect x="15" y="17" width="34" height="30" rx="14" fill="#0d1522" stroke="${color}" stroke-width="2"/>`
+          : type === 'sentinel'
+            ? `<line x1="32" y1="10" x2="32" y2="17" stroke="${color}" stroke-width="2.2"/><circle cx="32" cy="9" r="2.5" fill="${color}"/><rect x="14" y="18" width="36" height="27" rx="8" fill="#0d1522" stroke="${color}" stroke-width="2"/>`
+            : `<path d="M8 29 L16 24 L15 33 Z" fill="${color}"/><path d="M56 29 L48 24 L49 33 Z" fill="${color}"/><rect x="16" y="17" width="32" height="28" rx="11" fill="#0d1522" stroke="${color}" stroke-width="2"/>`;
+
+      return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" class="bot-float shrink-0"><circle cx="32" cy="32" r="29" fill="#09101a" stroke="${color}" stroke-width="1.8"/>${body}${eyes}</svg>`;
+    }
+
+    const SKINS = ['midnight', 'cyber', 'azulejo'];
+    let idx = 0;
+    let skinIdx = 0;
+    let timer = null;
+
+    function render() {
+      const s = SLIDES[idx];
+      document.getElementById('slide-counter').textContent = `0${idx + 1} / 0${SLIDES.length}`;
+      document.getElementById('slide-kicker').textContent = s.kicker;
+      document.getElementById('slide-title').textContent = s.title;
+      document.getElementById('slide-body').textContent = s.body;
+      document.getElementById('demo-window-title').textContent = s.winTitle;
+      document.getElementById('slide-bullets').innerHTML = s.bullets
+        .map(b => `<li class="px-3 py-2 rounded-lg border" style="background: var(--bg); border-color: var(--border);">${b}</li>`)
+        .join('');
+
+      const demo = document.getElementById('slide-demo');
+      demo.classList.remove('slide-enter');
+      void demo.offsetWidth;
+      demo.innerHTML = s.renderDemo();
+      demo.classList.add('slide-enter');
+
+      document.getElementById('dots-bar').innerHTML = SLIDES.map((_, i) => `
+        <button onclick="goTo(${i})" class="h-2 rounded-full transition-all cursor-pointer" style="width:${i === idx ? '26px' : '8px'}; background:${i === idx ? 'var(--accent)' : 'var(--border)'};"></button>
+      `).join('');
+    }
+
+    window.goTo = function(i) {
+      idx = (i + SLIDES.length) % SLIDES.length;
+      render();
+    };
+
+    function toggleAutoplay() {
+      const btn = document.getElementById('btn-autoplay');
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        btn.textContent = '▶ Autoplay Reel';
+      } else {
+        btn.textContent = '⏸ Playing (4s)';
+        timer = setInterval(() => window.goTo(idx + 1), 4000);
+      }
+    }
+
+    document.getElementById('btn-prev').onclick = () => window.goTo(idx - 1);
+    document.getElementById('btn-next').onclick = () => window.goTo(idx + 1);
+    document.getElementById('btn-autoplay').onclick = toggleAutoplay;
+    document.getElementById('btn-skin').onclick = () => {
+      skinIdx = (skinIdx + 1) % SKINS.length;
+      document.getElementById('deck-root').setAttribute('data-skin', SKINS[skinIdx]);
+    };
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') window.goTo(idx + 1);
+      if (e.key === 'ArrowLeft') window.goTo(idx - 1);
+      if (e.key === ' ') { e.preventDefault(); toggleAutoplay(); }
+      if (e.key.toLowerCase() === 'c') document.getElementById('btn-skin').click();
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+/* ============================================================
+   PATCHBAY — Friendly Grok-Bot Default + Devcon Lisbon Skins
+   Press C to cycle themes, T to cycle textures
+   ============================================================ */
+
+[data-palette="midnight-studio"] {
+  --pb-bg: #0c0f16;
+  --pb-panel: #131824;
+  --pb-sidebar: #10141f;
+  --pb-elevated: #1a2132;
+  --pb-border: #232d42;
+  --pb-text: #f1f5f9;
+  --pb-muted: #94a3b8;
+  --pb-accent: #34d399;
+  --pb-accent-2: #60a5fa;
+  --pb-accent-ink: #051610;
+  --pb-accent-soft: rgba(52, 211, 153, 0.14);
+  --pb-glow: rgba(52, 211, 153, 0.35);
+  --pb-warn: #fbbf24;
+  --pb-danger: #fb7185;
+}
+
+[data-palette="cyber-garden"] {
+  --pb-bg: #070b0a;
+  --pb-panel: #0d1513;
+  --pb-sidebar: #090f0d;
+  --pb-elevated: #121e1b;
+  --pb-border: #1b312a;
+  --pb-text: #e6fff6;
+  --pb-muted: #82a79b;
+  --pb-accent: #10f5a8;
+  --pb-accent-2: #38bdf8;
+  --pb-accent-ink: #04130d;
+  --pb-accent-soft: rgba(16, 245, 168, 0.13);
+  --pb-glow: rgba(16, 245, 168, 0.45);
+  --pb-warn: #f59e0b;
+  --pb-danger: #fb7185;
+}
+
+[data-palette="lisbon-azulejo"] {
+  --pb-bg: #060a14;
+  --pb-panel: #0d1527;
+  --pb-sidebar: #080f1d;
+  --pb-elevated: #131f39;
+  --pb-border: #1e3157;
+  --pb-text: #edf4ff;
+  --pb-muted: #8ca3cc;
+  --pb-accent: #3b82f6;
+  --pb-accent-2: #fbbf24;
+  --pb-accent-ink: #ffffff;
+  --pb-accent-soft: rgba(59, 130, 246, 0.16);
+  --pb-glow: rgba(59, 130, 246, 0.55);
+  --pb-warn: #fbbf24;
+  --pb-danger: #f43f5e;
+}
+
+[data-palette="phosphor-amber"] {
+  --pb-bg: #0c0905;
+  --pb-panel: #17110a;
+  --pb-sidebar: #110d07;
+  --pb-elevated: #21180e;
+  --pb-border: #382816;
+  --pb-text: #fff3df;
+  --pb-muted: #b6956c;
+  --pb-accent: #f59e0b;
+  --pb-accent-2: #fb7185;
+  --pb-accent-ink: #170e02;
+  --pb-accent-soft: rgba(245, 158, 11, 0.15);
+  --pb-glow: rgba(245, 158, 11, 0.5);
+  --pb-warn: #f97316;
+  --pb-danger: #f43f5e;
+}
+
+[data-palette="blueprint-paper"] {
+  --pb-bg: #f1f5f9;
+  --pb-panel: #ffffff;
+  --pb-sidebar: #e8eef5;
+  --pb-elevated: #f8fafc;
+  --pb-border: #cbd5e1;
+  --pb-text: #0f172a;
+  --pb-muted: #475569;
+  --pb-accent: #2563eb;
+  --pb-accent-2: #059669;
+  --pb-accent-ink: #ffffff;
+  --pb-accent-soft: rgba(37, 99, 235, 0.1);
+  --pb-glow: rgba(37, 99, 235, 0.28);
+  --pb-warn: #d97706;
+  --pb-danger: #e11d48;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #070b0a;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Textures (Hotkey T) */
+.tex-dots {
+  background-image: radial-gradient(var(--pb-border) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.tex-grid {
+  background-image:
+    linear-gradient(to right, var(--pb-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pb-border) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.tex-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(128, 128, 128, 0.06) 3px,
+    rgba(128, 128, 128, 0.06) 4px
+  );
+}
+
+/* Flowing neon cable pulse animation */
+@keyframes cableFlow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.cable-pulse {
+  stroke-dasharray: 6 10;
+  animation: cableFlow 1.05s linear infinite;
+}
+
+@keyframes ledBreath {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+}
+
+.led-live {
+  animation: ledBreath 2s ease-in-out infinite;
+}
+
+/* Expressive Grok-style Animated Bot Avatars */
+@keyframes botFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2px); }
+}
+.bot-float {
+  animation: botFloat 3.4s ease-in-out infinite;
+}
+
+@keyframes botThink {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+.bot-think {
+  animation: botThink 0.75s ease-in-out infinite;
+}
+
+@keyframes botBlink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.12); }
+}
+.bot-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: botBlink 4.6s ease-in-out infinite;
+}
+
+@keyframes botSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.bot-spin {
+  transform-origin: 32px 32px;
+  animation: botSpin 2.4s linear infinite;
+}
+
+.pb-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.pb-scroll::-webkit-scrollbar-thumb {
+  background: var(--pb-border);
+  border-radius: 999px;
+}
+.pb-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}

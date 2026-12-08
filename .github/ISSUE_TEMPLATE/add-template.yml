@@ -1,0 +1,20 @@
+name: Share a Community Template (.patchbay.json)
+description: Share your favorite Hermes, Claude Code, Cursor, or OpenCode rig template
+title: "[Template]: "
+labels: ["community-template"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Template Name
+      placeholder: Hermes Daily Research Operator
+    validations:
+      required: true
+  - type: textarea
+    id: json
+    attributes:
+      label: Exported .patchbay.json
+      description: Click Export JSON on any saved template in Patchbay and paste it below.
+      render: json
+    validations:
+      required: true

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#080c12"/>
+      <stop offset="55%" stop-color="#0d1522"/>
+      <stop offset="100%" stop-color="#071210"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#1e2d42"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="360" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="20" fill="url(#dots)"/>
+  <circle cx="880" cy="180" r="230" fill="url(#glow)"/>
+
+  <!-- Animated-style Patch Cables -->
+  <path d="M 650 95 C 740 95, 760 180, 825 180" fill="none" stroke="#1e3148" stroke-width="3"/>
+  <path d="M 650 95 C 740 95, 760 180, 825 180" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="7 10"/>
+  <path d="M 650 180 C 740 180, 760 180, 825 180" fill="none" stroke="#1e3148" stroke-width="3"/>
+  <path d="M 650 180 C 740 180, 760 180, 825 180" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="7 10"/>
+  <path d="M 650 265 C 740 265, 760 180, 825 180" fill="none" stroke="#1e3148" stroke-width="3"/>
+  <path d="M 650 265 C 740 265, 760 180, 825 180" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="7 10"/>
+
+  <!-- Right-side Module Pills -->
+  <g font-family="ui-monospace, Menlo, monospace" font-size="13">
+    <rect x="520" y="74" width="130" height="42" rx="10" fill="#111927" stroke="#34d399" stroke-width="1.5"/>
+    <text x="538" y="100" fill="#e2e8f0" font-weight="700">Mem0 · Memory</text>
+
+    <rect x="500" y="159" width="150" height="42" rx="10" fill="#111927" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="518" y="185" fill="#e2e8f0" font-weight="700">Playwright MCP</text>
+
+    <rect x="520" y="244" width="130" height="42" rx="10" fill="#111927" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="538" y="270" fill="#e2e8f0" font-weight="700">E2B · Sandbox</text>
+  </g>
+
+  <!-- Central Winged Hermes Bot Core -->
+  <g transform="translate(825, 114)">
+    <rect x="0" y="0" width="290" height="132" rx="18" fill="#101826" stroke="#34d399" stroke-width="2"/>
+    <!-- Mini Bot Icon -->
+    <g transform="translate(20, 32)">
+      <circle cx="32" cy="32" r="30" fill="#09131c" stroke="#34d399" stroke-width="2"/>
+      <path d="M8 29 L16 24 L15 33 Z" fill="#34d399"/>
+      <path d="M56 29 L48 24 L49 33 Z" fill="#34d399"/>
+      <rect x="16" y="17" width="32" height="28" rx="11" fill="#0e1622" stroke="#34d399" stroke-width="2"/>
+      <circle cx="26" cy="30" r="3.4" fill="#34d399"/>
+      <circle cx="38" cy="30" r="3.4" fill="#34d399"/>
+    </g>
+    <text x="102" y="48" fill="#34d399" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">HERMES EASY MODE</text>
+    <text x="102" y="76" fill="#f8fafc" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="22" font-weight="800">My Hermes</text>
+    <text x="102" y="102" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace" font-size="12">Guardrails ON · 0 YAML</text>
+  </g>
+
+  <!-- Left Hero Title & Value Prop -->
+  <g transform="translate(56, 74)">
+    <rect x="0" y="0" width="228" height="28" rx="14" fill="#0f2922" stroke="#34d399" stroke-width="1"/>
+    <circle cx="16" cy="14" r="4" fill="#34d399"/>
+    <text x="29" y="19" fill="#34d399" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">OPEN-SOURCE CONTROL ROOM</text>
+
+    <text x="0" y="92" fill="#ffffff" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="56" font-weight="900" letter-spacing="-1.5">PATCHBAY</text>
+    <text x="0" y="132" fill="#cbd5e1" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="19" font-weight="500">Grok Bot simplicity. Hermes &amp; open-source freedom.</text>
+    <text x="0" y="160" fill="#94a3b8" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="15">Wire verified AI tools, guardrails &amp; routines into any harness</text>
+    <text x="0" y="182" fill="#94a3b8" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="15">from a calm native desktop app — zero terminal required.</text>
+
+    <rect x="0" y="206" width="388" height="36" rx="10" fill="#0b111b" stroke="#233248" stroke-width="1.2"/>
+    <text x="16" y="229" fill="#34d399" font-family="ui-monospace, Menlo, monospace" font-size="13">$ npx patchbay mount mem0 playwright-mcp --into hermes</text>
+  </g>
+</svg>

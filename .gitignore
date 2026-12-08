@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build outputs
+dist/
+.next/
+out/
+release/
+*.tsbuildinfo
+
+# Local secrets & user configs — NEVER commit!
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.cert
+
+# Local Patchbay & harness runtime outputs
+.patchbay-output/
+.patchbay/
+.hermes/
+.claude/
+.cursor/
+.codex/
+.opencode/
+*.patchbay.bak
+
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vscode/
+.idea/
