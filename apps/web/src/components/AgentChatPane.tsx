@@ -22,6 +22,31 @@ const QUICK_PROMPTS = [
   'Use Context7 + Playwright to verify our web app',
 ];
 
+function renderRichText(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={idx} className="font-semibold" style={{ color: 'var(--pb-text)' }}>
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code
+          key={idx}
+          className="px-1.5 py-0.5 rounded font-mono text-[11px]"
+          style={{ background: 'var(--pb-panel)', color: 'var(--pb-accent)' }}
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 export function AgentChatPane({
   agent,
   providerConfig,
@@ -324,7 +349,7 @@ export function AgentChatPane({
                   </span>
                 </div>
 
-                <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
+                <div className="whitespace-pre-wrap leading-relaxed">{renderRichText(msg.content)}</div>
 
                 {/* Used Tools Badges */}
                 {msg.usedTools && msg.usedTools.length > 0 && (

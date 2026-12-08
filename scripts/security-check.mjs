@@ -42,7 +42,7 @@ async function walk(dir) {
       continue;
     }
 
-    if (/\.(png|jpg|jpeg|ico|icns|woff2?|ttf|lock)$/i.test(entry.name) || entry.name === 'package-lock.json') {
+    if (/\.(png|jpg|jpeg|mp4|mov|webm|mp3|wav|ico|icns|woff2?|ttf|lock)$/i.test(entry.name) || entry.name === 'package-lock.json') {
       continue;
     }
     if (rel === 'scripts/security-check.mjs') continue;

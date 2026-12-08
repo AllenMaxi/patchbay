@@ -32,7 +32,7 @@ function waitForServer(url, timeoutMs = 25000) {
         reject(new Error(`Patchbay local server did not start on ${url}`));
         return;
       }
-      setTimeout(attempt, 300);
+      setTimeout(attempt, 250);
     };
 
     attempt();
@@ -41,13 +41,16 @@ function waitForServer(url, timeoutMs = 25000) {
 
 function startLocalNextServer() {
   const webDir = path.resolve(__dirname, '..', 'web');
-  const nextBin = path.resolve(__dirname, '..', '..', 'node_modules', '.bin', 'next');
+  const nextCli = require.resolve('next/dist/bin/next', {
+    paths: [webDir, path.resolve(__dirname, '..', '..')],
+  });
 
-  // Bind strictly to 127.0.0.1 so the local daemon is never exposed on LAN
-  serverProc = spawn(nextBin, ['start', '-H', '127.0.0.1', '-p', String(PORT)], {
+  // Run Next.js using Electron's own Node runtime so PATH issues never break startup
+  serverProc = spawn(process.execPath, [nextCli, 'start', '-H', '127.0.0.1', '-p', String(PORT)], {
     cwd: webDir,
     env: {
       ...process.env,
+      ELECTRON_RUN_AS_NODE: '1',
       NODE_ENV: 'production',
       PATH: `/opt/homebrew/bin:/usr/local/bin:${process.env.PATH || ''}`,
     },
@@ -61,15 +64,16 @@ function startLocalNextServer() {
 
 async function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1360,
+    width: 1380,
     height: 860,
     minWidth: 1024,
     minHeight: 680,
+    show: true,
     backgroundColor: '#0c0f16',
+    title: 'Patchbay — Open-Source Agent Control Room',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     trafficLightPosition: { x: 14, y: 15 },
     webPreferences: {
-      // Hardened Electron sandbox security settings
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -77,7 +81,19 @@ async function createWindow() {
     },
   });
 
-  // Open external links (GitHub repos, docs) safely in the OS browser
+  // Show an immediate calm splash while local server boots (~250ms)
+  await mainWindow.loadURL(
+    'data:text/html;charset=utf-8,' +
+      encodeURIComponent(
+        `<!doctype html><html><body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0c0f16;color:#34d399;font-family:ui-monospace,Menlo,monospace;font-size:14px;">Starting Patchbay Desktop...</body></html>`,
+      ),
+  );
+  mainWindow.show();
+  mainWindow.focus();
+  if (process.platform === 'darwin') {
+    app.focus({ steal: true });
+  }
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://') || url.startsWith('http://')) {
       if (!url.startsWith(URL)) {
@@ -88,7 +104,11 @@ async function createWindow() {
     return { action: 'allow' };
   });
 
-  await mainWindow.loadURL(URL);
+  await waitForServer(URL);
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    await mainWindow.loadURL(URL);
+    mainWindow.focus();
+  }
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -98,7 +118,6 @@ async function createWindow() {
 app.whenReady().then(async () => {
   try {
     startLocalNextServer();
-    await waitForServer(URL);
     await createWindow();
   } catch (err) {
     console.error('Failed to launch Patchbay Desktop:', err);
@@ -108,6 +127,9 @@ app.whenReady().then(async () => {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createWindow();
+    } else if (mainWindow) {
+      mainWindow.show();
+      mainWindow.focus();
     }
   });
 });
