@@ -106,3 +106,36 @@ test('guardrails evaluator flags destructive shell commands and blocks .env leak
   assert.equal(safeEval.triggered, false);
   assert.equal(safeEval.action, 'allow');
 });
+
+test('globalPanicActive disables all compiled routines and records persisted panic lock in AGENTS.md and routines.json', () => {
+  const files = compileRigFiles({
+    agentName: 'Hermes Ops',
+    harness: 'hermes',
+    moduleIds: ['mem0'],
+    routines: [
+      {
+        id: 'rt-1',
+        name: 'Morning Brief',
+        prompt: 'Check inbox',
+        trigger: 'schedule',
+        humanSchedule: 'Daily 08:00',
+        cronExpression: '0 8 * * *',
+        enabled: true,
+        lastStatus: 'running',
+        runState: 'cancelling',
+      },
+    ],
+    globalPanicActive: true,
+  });
+
+  const routinesFile = files.find((f) => f.kind === 'routines');
+  const policyFile = files.find((f) => f.kind === 'policy');
+  assert.ok(routinesFile);
+  assert.ok(policyFile);
+
+  const parsed = JSON.parse(routinesFile.content);
+  assert.equal(parsed.globalPanicActive, true);
+  assert.equal(parsed.routines[0].enabled, false);
+  assert.equal(parsed.routines[0].runState, 'cancelling');
+  assert.ok(policyFile.content.includes('GLOBAL PANIC STOP ACTIVE'));
+});

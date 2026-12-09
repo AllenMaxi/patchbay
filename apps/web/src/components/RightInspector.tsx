@@ -27,11 +27,13 @@ interface DoctorCheck {
 export function RightInspector({
   agent,
   scope,
+  globalPanicActive = false,
   onChangeScope,
   onAppliedToast,
 }: {
   agent: PatchbayAgent;
   scope: 'project' | 'global';
+  globalPanicActive?: boolean;
   onChangeScope: (s: 'project' | 'global') => void;
   onAppliedToast: (msg: string) => void;
 }) {
@@ -52,10 +54,11 @@ export function RightInspector({
         hermesSettings: agent.hermesSettings,
         guardrails: agent.guardrails,
         routines: agent.routines,
+        globalPanicActive,
         systemPrompt: agent.systemPrompt,
         scope,
       }),
-    [agent, scope],
+    [agent, globalPanicActive, scope],
   );
 
   const cliCommand = useMemo(
@@ -89,6 +92,7 @@ export function RightInspector({
           hermesSettings: agent.hermesSettings,
           guardrails: agent.guardrails,
           routines: agent.routines,
+          globalPanicActive,
           systemPrompt: agent.systemPrompt,
           scope,
         }),

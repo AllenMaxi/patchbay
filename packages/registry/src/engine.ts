@@ -19,6 +19,7 @@ export interface CompileRigOptions {
   hermesSettings?: HermesSettings;
   guardrails?: GuardrailRule[];
   routines?: RoutineJob[];
+  globalPanicActive?: boolean;
   systemPrompt?: string;
   scope?: 'project' | 'global';
   existingConfigContent?: string;
@@ -333,11 +334,14 @@ export function generateAgentsPolicyMd(options: {
   mods: ModuleManifest[];
   guardrails: GuardrailRule[];
   routines: RoutineJob[];
+  globalPanicActive?: boolean;
   systemPrompt?: string;
 }): string {
   const spec = getHarnessSpec(options.harness);
   const activeGuardrails = options.guardrails.filter((g) => g.enabled);
-  const activeRoutines = options.routines.filter((r) => r.enabled);
+  const activeRoutines = options.globalPanicActive
+    ? []
+    : options.routines.filter((r) => r.enabled);
 
   const guardrailLines =
     activeGuardrails.length > 0
@@ -356,8 +360,9 @@ export function generateAgentsPolicyMd(options: {
           .join('\n')
       : '- No external MCP modules mounted.';
 
-  const routineLines =
-    activeRoutines.length > 0
+  const routineLines = options.globalPanicActive
+    ? '- **[GLOBAL PANIC STOP ACTIVE]** All recurring schedules are disabled and persisted as stopped until explicitly unlocked by the operator.'
+    : activeRoutines.length > 0
       ? activeRoutines
           .map(
             (r) =>
@@ -432,12 +437,16 @@ export function compileRigFiles(options: CompileRigOptions): GeneratedFile[] {
       mods,
       guardrails: options.guardrails ?? [],
       routines: options.routines ?? [],
+      globalPanicActive: options.globalPanicActive,
       systemPrompt: options.systemPrompt,
     }),
     description: 'Unified agent instructions, guardrails policy, and routines summary',
   });
 
   if (options.routines && options.routines.length > 0) {
+    const persistedRoutines = options.globalPanicActive
+      ? options.routines.map((r) => ({ ...r, enabled: false }))
+      : options.routines;
     files.push({
       path:
         scope === 'global' && options.harness === 'hermes'
@@ -448,12 +457,13 @@ export function compileRigFiles(options: CompileRigOptions): GeneratedFile[] {
         {
           managedBy: 'patchbay',
           harness: options.harness,
-          routines: options.routines,
+          globalPanicActive: Boolean(options.globalPanicActive),
+          routines: persistedRoutines,
         },
         null,
         2,
       ) + '\n',
-      description: 'Visual routines & cron schedule manifest',
+      description: 'Visual routines & cron schedule manifest (with persisted panic lock)',
     });
   }
 

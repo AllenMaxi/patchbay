@@ -39,6 +39,7 @@ export async function POST(req: Request) {
       hermesSettings?: HermesSettings;
       guardrails?: GuardrailRule[];
       routines?: RoutineJob[];
+      globalPanicActive?: boolean;
       systemPrompt?: string;
       scope?: 'project' | 'global';
       targetDir?: string;
@@ -76,6 +77,7 @@ export async function POST(req: Request) {
       hermesSettings: body.hermesSettings,
       guardrails: body.guardrails,
       routines: body.routines,
+      globalPanicActive: body.globalPanicActive,
       systemPrompt: body.systemPrompt,
       scope,
       existingConfigContent,

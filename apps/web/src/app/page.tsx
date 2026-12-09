@@ -11,6 +11,7 @@ import {
   type HarnessId,
   type HermesBackend,
   type ModuleManifest,
+  type PanicState,
   type RoutineJob,
 } from '@patchbay/registry';
 import {
@@ -28,6 +29,7 @@ import { PatchbayGraph } from '@/components/PatchbayGraph';
 import { GuardrailsAndRoutines } from '@/components/GuardrailsAndRoutines';
 import { HubPanel } from '@/components/HubPanel';
 import { RightInspector } from '@/components/RightInspector';
+import { PanicStopBanner } from '@/components/PanicStopBanner';
 import { BOT_AVATARS, BotAvatar, type BotAvatarId } from '@/components/BotAvatar';
 import {
   Code2,
@@ -59,6 +61,14 @@ const TEXTURES = [
 
 const STORAGE_KEY = 'patchbay_fleet_v1';
 const TEMPLATES_KEY = 'patchbay_custom_templates_v1';
+const PANIC_STORAGE_KEY = 'patchbay_panic_state_v1';
+
+const EMPTY_PANIC: PanicState = {
+  active: false,
+  triggeredAt: null,
+  disabledSchedules: [],
+  inFlightRuns: [],
+};
 
 export default function PatchbayDesktopApp() {
   const [view, setView] = useState<'control' | 'studio' | 'hub'>('control');
@@ -80,6 +90,8 @@ export default function PatchbayDesktopApp() {
   const [newAgentName, setNewAgentName] = useState('');
   const [newAgentHarness, setNewAgentHarness] = useState<HarnessId>('hermes');
   const [newAgentAvatar, setNewAgentAvatar] = useState<BotAvatarId>('hermes');
+  const [panicState, setPanicState] = useState<PanicState>(EMPTY_PANIC);
+  const [panicPersistedOnDisk, setPanicPersistedOnDisk] = useState(false);
 
   const [providerConfig, setProviderConfig] = useState<ProviderConfig>({
     mode: 'demo',
@@ -107,9 +119,51 @@ export default function PatchbayDesktopApp() {
         const parsedTpls = JSON.parse(savedTpls) as AgentTemplate[];
         if (Array.isArray(parsedTpls)) setCustomTemplates(parsedTpls);
       }
+      const savedPanic = localStorage.getItem(PANIC_STORAGE_KEY);
+      if (savedPanic) {
+        const parsedPanic = JSON.parse(savedPanic) as PanicState;
+        if (parsedPanic && typeof parsedPanic.active === 'boolean') {
+          setPanicState(parsedPanic);
+          if (parsedPanic.active) {
+            setAgents((prev) =>
+              prev.map((a) => ({
+                ...a,
+                status: 'paused',
+                routines: a.routines.map((r) => ({ ...r, enabled: false, lastStatus: 'paused' })),
+              })),
+            );
+          }
+        }
+      }
     } catch {
       // Ignore storage errors
     }
+
+    // Hydrate durable panic lock from disk so restarts never silently re-arm crons
+    fetch('/api/local/crons/panic')
+      .then((res) => res.json())
+      .then((data: { ok?: boolean; persistedOnDisk?: boolean; state?: PanicState }) => {
+        if (data?.ok && data.state) {
+          setPanicPersistedOnDisk(Boolean(data.persistedOnDisk));
+          if (data.state.active) {
+            setPanicState(data.state);
+            setAgents((prev) =>
+              prev.map((a) => ({
+                ...a,
+                status: 'paused',
+                routines: a.routines.map((r) => ({
+                  ...r,
+                  enabled: false,
+                  lastStatus: 'paused',
+                })),
+              })),
+            );
+          }
+        }
+      })
+      .catch(() => {
+        // Cloud / static demo fallback uses localStorage
+      });
   }, []);
 
   useEffect(() => {
@@ -170,21 +224,133 @@ export default function PatchbayDesktopApp() {
     [activeAgent.id],
   );
 
+  const persistPanicState = useCallback(async (next: PanicState) => {
+    setPanicState(next);
+    try {
+      localStorage.setItem(PANIC_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore quota errors
+    }
+    try {
+      const res = await fetch('/api/local/crons/panic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(next),
+      });
+      const data = await res.json();
+      if (data?.ok) {
+        setPanicPersistedOnDisk(Boolean(data.persistedOnDisk));
+      }
+    } catch {
+      setPanicPersistedOnDisk(false);
+    }
+  }, []);
+
   const stopAllFleetCrons = useCallback(() => {
+    const nowIso = new Date().toISOString();
+    const disabledSchedules: PanicState['disabledSchedules'] = [];
+    const inFlightRuns: PanicState['inFlightRuns'] = [];
+
+    for (const a of agents) {
+      for (const r of a.routines) {
+        if (r.enabled) {
+          disabledSchedules.push({
+            agentId: a.id,
+            agentName: a.name,
+            routineId: r.id,
+            routineName: r.name,
+            cronExpression: r.cronExpression,
+            humanSchedule: r.humanSchedule,
+          });
+        }
+        const rs = r.runState ?? 'idle';
+        if (rs === 'running' || rs === 'cancelling' || rs === 'finishing') {
+          inFlightRuns.push({
+            agentId: a.id,
+            agentName: a.name,
+            routineId: r.id,
+            routineName: r.name,
+            runState: 'cancelling',
+            updatedAt: nowIso,
+          });
+        }
+      }
+    }
+
+    const nextPanic: PanicState = {
+      active: true,
+      triggeredAt: nowIso,
+      disabledSchedules,
+      inFlightRuns,
+    };
+
     setAgents((prev) =>
       prev.map((a) => ({
         ...a,
-        status: a.routines.some((r) => r.enabled) ? 'paused' : a.status,
-        routines: a.routines.map((r) => ({
-          ...r,
-          enabled: false,
-          lastStatus: 'paused',
-          lastRunLabel: 'Stopped globally',
-        })),
+        status: a.routines.length > 0 ? 'paused' : a.status,
+        routines: a.routines.map((r) => {
+          const rs = r.runState ?? 'idle';
+          const isRunning = rs === 'running' || rs === 'cancelling' || rs === 'finishing';
+          return {
+            ...r,
+            enabled: false,
+            lastStatus: 'paused',
+            runState: isRunning ? 'cancelling' : rs,
+            lastRunLabel: isRunning
+              ? 'Schedule disabled · cancelling in-flight run'
+              : 'Schedule disabled (persisted)',
+          };
+        }),
       })),
     );
-    showToast('All background crons & routines stopped across your fleet.');
-  }, [showToast]);
+
+    void persistPanicState(nextPanic);
+    showToast(
+      `Panic Stop persisted: ${disabledSchedules.length} schedule(s) disabled · ${inFlightRuns.length} run(s) cancelling.`,
+    );
+  }, [agents, persistPanicState, showToast]);
+
+  const handleMarkRunStopped = useCallback(
+    (agentId: string, routineId: string) => {
+      const nowIso = new Date().toISOString();
+      const nextPanic: PanicState = {
+        ...panicState,
+        inFlightRuns: panicState.inFlightRuns.map((r) =>
+          r.agentId === agentId && r.routineId === routineId
+            ? { ...r, runState: 'cancelled', updatedAt: nowIso }
+            : r,
+        ),
+      };
+      setAgents((prev) =>
+        prev.map((a) =>
+          a.id === agentId
+            ? {
+                ...a,
+                routines: a.routines.map((r) =>
+                  r.id === routineId
+                    ? { ...r, runState: 'cancelled', lastRunLabel: 'Cancelled by operator' }
+                    : r,
+                ),
+              }
+            : a,
+        ),
+      );
+      void persistPanicState(nextPanic);
+      showToast('Marked in-flight run as cancelled (persisted to disk).');
+    },
+    [panicState, persistPanicState, showToast],
+  );
+
+  const handleUnlockPanic = useCallback(() => {
+    void persistPanicState(EMPTY_PANIC);
+    setAgents((prev) =>
+      prev.map((a) => ({
+        ...a,
+        status: a.status === 'paused' ? 'online' : a.status,
+      })),
+    );
+    showToast('Global Panic Lock cleared. Schedules stay disabled until you arm them individually.');
+  }, [persistPanicState, showToast]);
 
   const handleImportMyHermes = useCallback(() => {
     const local = scanResult?.hermesLocal;
@@ -288,6 +454,7 @@ export default function PatchbayDesktopApp() {
           hermesSettings: activeAgent.hermesSettings,
           guardrails: activeAgent.guardrails,
           routines: activeAgent.routines,
+          globalPanicActive: panicState.active,
           systemPrompt: activeAgent.systemPrompt,
           scope,
         }),
@@ -422,10 +589,19 @@ export default function PatchbayDesktopApp() {
   }
 
   function handleRunRoutineNow(rt: RoutineJob) {
-    setView('control');
+    if (panicState.active) {
+      showToast('Global Panic Lock is active — unlock it before running routines.');
+      return;
+    }
+    const targetAgentId = activeAgent.id;
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     updateActiveAgent((a) => ({
       ...a,
+      routines: a.routines.map((r) =>
+        r.id === rt.id
+          ? { ...r, lastStatus: 'running', runState: 'running', lastRunLabel: `Running (${now})` }
+          : r,
+      ),
       messages: [
         ...a.messages,
         {
@@ -434,11 +610,29 @@ export default function PatchbayDesktopApp() {
           timestamp: now,
           engine: `routine (${rt.name})`,
           usedTools: a.moduleIds.slice(0, 2),
-          content: `⏰ **Routine triggered: ${rt.name}**\n> "${rt.prompt}"\n\nSchedule: \`${rt.cronExpression}\` (${rt.humanSchedule}). Executed safely under your active Guardrails.`,
+          content: `⏰ **Routine started: ${rt.name}**\n> "${rt.prompt}"\n\nSchedule: \`${rt.cronExpression}\` (${rt.humanSchedule}). Run is currently in flight — press **Stop All Crons** anytime to test cancelling vs. disabling schedules.`,
         },
       ],
     }));
-    showToast(`Triggered "${rt.name}"`);
+    showToast(`Running "${rt.name}" (in-flight)...`);
+
+    // Settle to finished after 6s unless cancelled via Panic Stop
+    setTimeout(() => {
+      setAgents((prev) =>
+        prev.map((a) =>
+          a.id === targetAgentId
+            ? {
+                ...a,
+                routines: a.routines.map((r) =>
+                  r.id === rt.id && r.runState === 'running'
+                    ? { ...r, lastStatus: 'ok', runState: 'finished', lastRunLabel: `Finished ${now}` }
+                    : r,
+                ),
+              }
+            : a,
+        ),
+      );
+    }, 6000);
   }
 
   const paletteActions: PaletteAction[] = useMemo(
@@ -523,19 +717,30 @@ export default function PatchbayDesktopApp() {
             <span className="text-[11px]" style={{ color: 'var(--pb-text)' }}>⌘K</span>
           </button>
 
-          {totalActiveCrons > 0 && (
+          {(totalActiveCrons > 0 ||
+            agents.some((a) => a.routines.some((r) => r.runState === 'running')) ||
+            panicState.active) && (
             <button
-              onClick={stopAllFleetCrons}
-              title="Stop all background crons across all agents"
+              onClick={panicState.active ? handleUnlockPanic : stopAllFleetCrons}
+              title={
+                panicState.active
+                  ? 'Global Panic Lock is active (persisted) — click to unlock'
+                  : 'Disable all schedules & cancel in-flight runs (persists across restarts)'
+              }
               className="px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 cursor-pointer"
               style={{
                 borderColor: 'var(--pb-danger)',
-                background: 'rgba(251,113,133,0.12)',
-                color: 'var(--pb-danger)',
+                background: panicState.active ? 'var(--pb-danger)' : 'rgba(251,113,133,0.12)',
+                color: panicState.active ? '#190409' : 'var(--pb-danger)',
+                fontWeight: panicState.active ? 700 : 500,
               }}
             >
               <PowerOff className="w-3.5 h-3.5" />
-              <span>Stop {totalActiveCrons} Crons</span>
+              <span>
+                {panicState.active
+                  ? 'Panic Locked'
+                  : `Stop ${totalActiveCrons} Crons`}
+              </span>
             </button>
           )}
 
@@ -574,6 +779,14 @@ export default function PatchbayDesktopApp() {
           </button>
         </div>
       </header>
+
+      {/* PERSISTED GLOBAL PANIC STATUS PANEL (Separate Schedules Disabled vs In-Flight Runs) */}
+      <PanicStopBanner
+        panicState={panicState}
+        persistedOnDisk={panicPersistedOnDisk}
+        onMarkRunStopped={handleMarkRunStopped}
+        onUnlockPanic={handleUnlockPanic}
+      />
 
       {/* ==================== DESKTOP SHELL ==================== */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
@@ -811,6 +1024,7 @@ export default function PatchbayDesktopApp() {
                 <GuardrailsAndRoutines
                   guardrails={activeAgent.guardrails}
                   routines={activeAgent.routines}
+                  globalPanicActive={panicState.active}
                   onChangeGuardrails={(guardrails) =>
                     updateActiveAgent((a) => ({ ...a, guardrails }))
                   }
@@ -818,6 +1032,7 @@ export default function PatchbayDesktopApp() {
                     updateActiveAgent((a) => ({ ...a, routines }))
                   }
                   onRunRoutineNow={handleRunRoutineNow}
+                  onGlobalPanicStop={stopAllFleetCrons}
                 />
               </motion.div>
             )}
@@ -898,6 +1113,7 @@ export default function PatchbayDesktopApp() {
           <RightInspector
             agent={activeAgent}
             scope={scope}
+            globalPanicActive={panicState.active}
             onChangeScope={setScope}
             onAppliedToast={showToast}
           />

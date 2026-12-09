@@ -107,6 +107,16 @@ export type GuardrailRule = z.infer<typeof GuardrailRuleSchema>;
 export const RoutineTriggerSchema = z.enum(['schedule', 'interval', 'event']);
 export type RoutineTrigger = z.infer<typeof RoutineTriggerSchema>;
 
+export const RoutineRunStateSchema = z.enum([
+  'idle',
+  'running',
+  'cancelling',
+  'finishing',
+  'cancelled',
+  'finished',
+]);
+export type RoutineRunState = z.infer<typeof RoutineRunStateSchema>;
+
 export const RoutineJobSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -116,9 +126,37 @@ export const RoutineJobSchema = z.object({
   cronExpression: z.string(),
   enabled: z.boolean(),
   lastStatus: z.enum(['idle', 'ok', 'paused', 'running']).default('idle'),
+  runState: RoutineRunStateSchema.default('idle'),
   lastRunLabel: z.string().optional(),
 });
 export type RoutineJob = z.infer<typeof RoutineJobSchema>;
+
+export const PanicRunSnapshotSchema = z.object({
+  agentId: z.string(),
+  agentName: z.string(),
+  routineId: z.string(),
+  routineName: z.string(),
+  runState: RoutineRunStateSchema,
+  updatedAt: z.string(),
+});
+export type PanicRunSnapshot = z.infer<typeof PanicRunSnapshotSchema>;
+
+export const PanicStateSchema = z.object({
+  active: z.boolean(),
+  triggeredAt: z.string().nullable(),
+  disabledSchedules: z.array(
+    z.object({
+      agentId: z.string(),
+      agentName: z.string(),
+      routineId: z.string(),
+      routineName: z.string(),
+      cronExpression: z.string(),
+      humanSchedule: z.string(),
+    }),
+  ),
+  inFlightRuns: z.array(PanicRunSnapshotSchema),
+});
+export type PanicState = z.infer<typeof PanicStateSchema>;
 
 export const AgentTemplateSchema = z.object({
   id: z.string(),

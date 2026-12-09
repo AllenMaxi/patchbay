@@ -23,15 +23,19 @@ const HUMAN_SCHEDULES = [
 export function GuardrailsAndRoutines({
   guardrails,
   routines,
+  globalPanicActive = false,
   onChangeGuardrails,
   onChangeRoutines,
   onRunRoutineNow,
+  onGlobalPanicStop,
 }: {
   guardrails: GuardrailRule[];
   routines: RoutineJob[];
+  globalPanicActive?: boolean;
   onChangeGuardrails: (next: GuardrailRule[]) => void;
   onChangeRoutines: (next: RoutineJob[]) => void;
   onRunRoutineNow: (routine: RoutineJob) => void;
+  onGlobalPanicStop?: () => void;
 }) {
   const [subTab, setSubTab] = useState<'guardrails' | 'routines'>('guardrails');
 
@@ -79,9 +83,10 @@ export function GuardrailsAndRoutines({
       trigger: 'schedule',
       humanSchedule: sched.label,
       cronExpression: sched.cron,
-      enabled: true,
-      lastStatus: 'idle',
-      lastRunLabel: 'Ready',
+      enabled: !globalPanicActive,
+      lastStatus: globalPanicActive ? 'paused' : 'idle',
+      runState: 'idle',
+      lastRunLabel: globalPanicActive ? 'Locked by Global Panic Stop' : 'Ready',
     };
     onChangeRoutines([...routines, rt]);
     setNewRtName('');
@@ -89,12 +94,20 @@ export function GuardrailsAndRoutines({
   }
 
   function stopAllAgentRoutines() {
+    if (onGlobalPanicStop) {
+      onGlobalPanicStop();
+      return;
+    }
     onChangeRoutines(
       routines.map((r) => ({
         ...r,
         enabled: false,
         lastStatus: 'paused',
-        lastRunLabel: 'Stopped from Control Room',
+        runState: r.runState === 'running' ? 'cancelling' : 'idle',
+        lastRunLabel:
+          r.runState === 'running'
+            ? 'Schedule disabled · active run cancelling'
+            : 'Schedule disabled',
       })),
     );
   }
@@ -279,87 +292,114 @@ export function GuardrailsAndRoutines({
             </div>
           ) : (
             <div className="space-y-2">
-              {routines.map((rt) => (
-                <div
-                  key={rt.id}
-                  className="p-3 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                  style={{ background: 'var(--pb-bg)', borderColor: 'var(--pb-border)' }}
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 font-mono flex-wrap">
-                      <span
-                        className="w-2 h-2 rounded-full"
-                        style={{
-                          background: rt.enabled ? 'var(--pb-accent)' : 'var(--pb-muted)',
-                        }}
-                      />
-                      <span className="font-bold">{rt.name}</span>
-                      <span
-                        className="px-1.5 py-0.5 rounded text-[11px]"
-                        style={{ background: 'var(--pb-panel)', color: 'var(--pb-accent)' }}
-                      >
-                        {rt.humanSchedule}
-                      </span>
-                      <span className="text-[11px]" style={{ color: 'var(--pb-muted)' }}>
-                        ({rt.cronExpression})
-                      </span>
+              {routines.map((rt) => {
+                const runState = rt.runState ?? 'idle';
+                const inFlight =
+                  runState === 'running' ||
+                  runState === 'cancelling' ||
+                  runState === 'finishing';
+                return (
+                  <div
+                    key={rt.id}
+                    className="p-3 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                    style={{ background: 'var(--pb-bg)', borderColor: 'var(--pb-border)' }}
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2 font-mono flex-wrap">
+                        <span className="font-bold">{rt.name}</span>
+                        {/* Distinct Schedule State Pill */}
+                        <span
+                          className="px-1.5 py-0.5 rounded text-[10px] font-bold border"
+                          style={{
+                            background: rt.enabled ? 'var(--pb-accent-soft)' : 'rgba(251,113,133,0.1)',
+                            borderColor: rt.enabled ? 'var(--pb-accent)' : 'var(--pb-danger)',
+                            color: rt.enabled ? 'var(--pb-accent)' : 'var(--pb-danger)',
+                          }}
+                        >
+                          Schedule: {rt.enabled ? 'ARMED' : 'DISABLED'}
+                        </span>
+                        {/* Distinct In-Flight Run State Pill */}
+                        <span
+                          className="px-1.5 py-0.5 rounded text-[10px] font-bold border uppercase"
+                          style={{
+                            background: inFlight ? 'rgba(245,158,11,0.14)' : 'var(--pb-panel)',
+                            borderColor: inFlight ? 'var(--pb-warn)' : 'var(--pb-border)',
+                            color: inFlight ? 'var(--pb-warn)' : 'var(--pb-muted)',
+                          }}
+                        >
+                          Run: {runState}
+                        </span>
+                        <span className="text-[11px]" style={{ color: 'var(--pb-muted)' }}>
+                          {rt.humanSchedule} ({rt.cronExpression})
+                        </span>
+                      </div>
+                      <p style={{ color: 'var(--pb-muted)' }}>{rt.prompt}</p>
                     </div>
-                    <p style={{ color: 'var(--pb-muted)' }}>{rt.prompt}</p>
-                  </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0 font-mono">
-                    <button
-                      onClick={() => onRunRoutineNow(rt)}
-                      className="px-2.5 py-1.5 rounded border text-xs flex items-center gap-1 cursor-pointer"
-                      style={{
-                        borderColor: 'var(--pb-accent)',
-                        color: 'var(--pb-accent)',
-                        background: 'var(--pb-accent-soft)',
-                      }}
-                    >
-                      <Play className="w-3 h-3" /> Run Now
-                    </button>
-                    <button
-                      onClick={() =>
-                        onChangeRoutines(
-                          routines.map((r) =>
-                            r.id === rt.id
-                              ? {
-                                  ...r,
-                                  enabled: !r.enabled,
-                                  lastStatus: !r.enabled ? 'idle' : 'paused',
-                                }
-                              : r,
-                          ),
-                        )
-                      }
-                      className="px-2.5 py-1.5 rounded border text-xs flex items-center gap-1 cursor-pointer"
-                      style={{
-                        borderColor: 'var(--pb-border)',
-                        background: 'var(--pb-panel)',
-                        color: 'var(--pb-text)',
-                      }}
-                    >
-                      {rt.enabled ? (
-                        <>
-                          <Pause className="w-3 h-3" /> Pause
-                        </>
-                      ) : (
-                        <>
-                          <Play className="w-3 h-3" /> Resume
-                        </>
-                      )}
-                    </button>
-                    <button
-                      onClick={() => onChangeRoutines(routines.filter((r) => r.id !== rt.id))}
-                      className="p-1.5 rounded border cursor-pointer"
-                      style={{ borderColor: 'var(--pb-border)', color: 'var(--pb-danger)' }}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0 font-mono">
+                      <button
+                        onClick={() => onRunRoutineNow(rt)}
+                        disabled={globalPanicActive}
+                        title={globalPanicActive ? 'Unlock Global Panic Lock first' : 'Run routine now'}
+                        className="px-2.5 py-1.5 rounded border text-xs flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={{
+                          borderColor: 'var(--pb-accent)',
+                          color: 'var(--pb-accent)',
+                          background: 'var(--pb-accent-soft)',
+                        }}
+                      >
+                        <Play className="w-3 h-3" /> Run Now
+                      </button>
+                      <button
+                        disabled={globalPanicActive && !rt.enabled}
+                        title={
+                          globalPanicActive && !rt.enabled
+                            ? 'Unlock Global Panic Lock first'
+                            : rt.enabled
+                              ? 'Disable schedule'
+                              : 'Re-enable schedule'
+                        }
+                        onClick={() =>
+                          onChangeRoutines(
+                            routines.map((r) =>
+                              r.id === rt.id
+                                ? {
+                                    ...r,
+                                    enabled: !r.enabled,
+                                    lastStatus: !r.enabled ? 'idle' : 'paused',
+                                  }
+                                : r,
+                            ),
+                          )
+                        }
+                        className="px-2.5 py-1.5 rounded border text-xs flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={{
+                          borderColor: 'var(--pb-border)',
+                          background: 'var(--pb-panel)',
+                          color: 'var(--pb-text)',
+                        }}
+                      >
+                        {rt.enabled ? (
+                          <>
+                            <Pause className="w-3 h-3" /> Disable
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3 h-3" /> Arm
+                          </>
+                        )}
+                      </button>
+                      <button
+                        onClick={() => onChangeRoutines(routines.filter((r) => r.id !== rt.id))}
+                        className="p-1.5 rounded border cursor-pointer"
+                        style={{ borderColor: 'var(--pb-border)', color: 'var(--pb-danger)' }}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
